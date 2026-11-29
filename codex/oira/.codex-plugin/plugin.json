@@ -41,8 +41,7 @@
     "brandColor": "#8C4439",
     "brandColorDark": "#BA8E81",
     "composerIcon": "./assets/composer-icon.png",
-    "logo": "./assets/logo.png",
-    "screenshots": []
+    "logo": "./assets/logo.png"
   },
   "mcpServers": "./.mcp.json",
   "extensions": {
@@ -108,7 +107,7 @@
         "commerce_description": "Oira does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "Oira 0.11.0 adds exact company/project target envelopes, account-level host authentication with separate company grants, and explicit folder/worktree/session bindings. Hooks only remind the coding agent; they send no content. Review native hooks and start a fresh chat after a target changes."
+        "release_notes": "Oira 0.12.9 includes permission-bound company context, citation follow-ups and repository worktree reporting setup. Agents send approved structured work facts through a local privacy preflight. Hooks provide local reminders and send no content. Context reads and history import require separate permission."
       }
     }
   }
