@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in ChatGPT
 
-Use only this host's installation. Install the remote Oira plugin from Plugins, or use your workspace’s custom MCP/plugin connection flow. An administrator may need to enable custom connections. Connect using browser OAuth and select Oira in the conversation.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://developers.openai.com/plugins/deploy/connect-chatgpt
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

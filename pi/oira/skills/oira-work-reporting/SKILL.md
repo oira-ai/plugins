@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Pi
 
-Use only this host's installation. Install the pi/oira skill package with pi install ./pi/oira. Pi 1.7.0 has native MCP: configure the HTTPS URL below using pi mcp add, then run pi mcp login oira and pi mcp list. Use this host’s browser OAuth approval, without an MCP bridge or another app’s credentials. Local report preparation requires Python 3.11+.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://docs.pi.dev/latest/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Verified with an installation key in Pi 1.7.0 on macOS arm64. OAuth and other systems still need real-host testing.
 
 ## Permission and connection
 

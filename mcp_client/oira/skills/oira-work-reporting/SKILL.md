@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Any MCP client
 
-Use only this host's installation. Add the HTTPS URL as a Streamable HTTP server in your client. The client must support OAuth discovery, dynamic client registration and PKCE, or an explicitly registered OAuth client. Complete browser consent and load the supplied workflow instructions. An arbitrary client without those capabilities is not qualified.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

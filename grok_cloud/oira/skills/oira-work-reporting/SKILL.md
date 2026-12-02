@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Grok cloud agents
 
-Use only this host's installation. Add the remote MCP server in the cloud-agent dashboard or team marketplace, then authenticate it for the user/service account running the agent. Enable it for the selected cloud task and check its tools there.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://docs.grok.com/build/agents-window/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

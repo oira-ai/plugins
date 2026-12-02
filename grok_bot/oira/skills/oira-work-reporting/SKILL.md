@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Grok Bot
 
-Use only this host's installation. Add a remote Streamable HTTP MCP connector to the Bot, using browser OAuth with PKCE. Enable Oira for the selected Bot and verify its tools there; local computer configurations do not configure the Bot’s cloud computer.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://docs.grok.com/grok-bot/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

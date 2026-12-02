@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Antigravity
 
-Use only this host's installation. Install antigravity/oira from the public package repository with agy plugin install, or merge mcp_config.json through MCP Servers → Manage MCP Servers → View raw config. Preserve existing servers. Sign in using the host’s OAuth action.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://antigravity.google/docs/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

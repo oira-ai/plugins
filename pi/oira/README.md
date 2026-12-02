@@ -1,10 +1,12 @@
 # Oira for Pi
 
-Review candidate 0.13.0; real-host acceptance and marketplace approval pending.
+Package 0.14.0. Verified with an installation key in Pi 1.7.0 on macOS arm64. OAuth and other systems still need real-host testing. Vendor-directory publication is separate.
 
-Install the pi/oira skill package with pi install ./pi/oira. Pi 1.7.0 has native MCP: configure the HTTPS URL below using pi mcp add, then run pi mcp login oira and pi mcp list. Use this host’s browser OAuth approval, without an MCP bridge or another app’s credentials. Local report preparation requires Python 3.11+.
+Read [authentication and setup](skills/oira-work-reporting/references/authentication.md).
+Use the installation-key route by default where supported; browser OAuth remains
+optional. OpenAI public cloud connections require OAuth.
 
-Use `https://oira-oira.com/mcp` with this host's browser OAuth. Review and load the
+Use `https://oira-oira.com/mcp` with this installation's chosen authentication. Review and load the
 complete `skills/oira-work-reporting` folder and its schema. Local/CLI packages include local preflight; remote packages use hosted preparation,
 or attach its workflow instructions where the remote host supports them.
 `plugin.json` is package metadata; only documented native loaders are claimed.
@@ -13,15 +15,11 @@ on your computer is not automatically forwarded to a cloud conversation.
 
 For Pi, run `pi install npm:@oira-oira/pi` for this package, or
 download the repository and run `pi install ./pi/oira` from its root.
-Pi 1.7.0 supports native MCP. Run `pi mcp add oira --url https://oira-oira.com/mcp`,
-`pi mcp login oira`, then `pi mcp list`. The package installs the skill;
-the separate MCP command configures the native connection. Python 3.11+ is
-required for the bundled local preflight.
-For Antigravity, run `agy plugin validate --strict ./antigravity/oira`,
-`agy plugin install ./antigravity/oira`, then `agy plugin list`.
-For jcode, merge `mcp.json` only where supported and check `jcode mcp --help`
-first. Stable 0.95.0 lacks the development documentation's login/test commands;
-this route remains unqualified. A handshake is not a report/receipt test.
+Pi 1.7.0 supports native MCP. The default key route uses the bundled vault-backed
+stdio adapter; follow the authentication guide. If you choose OAuth instead, run
+`pi mcp add oira --url https://oira-oira.com/mcp`, `pi mcp login oira`, then `pi mcp list`.
+The package installs the skill; authentication setup configures its connection.
+Python 3.11+ is required for local preflight and the key adapter.
 
 Retain every other MCP entry and let the host own its OAuth tokens. No credentials
 are bundled. No automatic hooks or history import are offered. Check actual tools,

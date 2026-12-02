@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in jcode
 
-Use only this host's installation. Merge the supplied mcp.json into ~/.jcode/mcp.json or the project .mcp.json, preserving other servers. Check jcode mcp --help before using the documented login/test commands: the tested stable 0.95.0 binary does not expose them, although development documentation does. Until a release provides the route and passes OAuth/tool checks, this host remains unqualified. Load the packaged reporting workflow only where supported.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://github.com/1jehuang/jcode/blob/master/docs/MCP_REMOTE.md
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

@@ -1,14 +1,23 @@
-# Additional integration candidates
+# Oira integrations 0.14.0
 
-Candidate 0.13.0 adds Claude Code Cloud, Claude web/desktop (`claude_web`),
-Codex Cloud, ChatGPT, Grok, Grok Bot, Grok cloud agents, Antigravity,
-Cursor cloud agents, Pi, jcode and generic MCP setup packages. Installed-host
-acceptance and marketplace publication are pending. Read the selected package
-README; cloud connections do not inherit local configuration or credentials.
-Pi uses a skill and the Oira CLI rather than native MCP. Remote hosts without
-local execution require the hosted oira_prepare_work_update capability;
-if it is unavailable, no report is sent. The existing native Codex and Claude
-Code hook packages are separate from the hook-free remote review packages.
+The catalogue includes Claude Code, Codex, Claude Code Cloud, Claude web/desktop
+(`claude_web`), Codex Cloud, ChatGPT, Grok, Grok Bot, Grok cloud agents,
+Antigravity, Cursor and its cloud agents, Pi, jcode, Kiro, GitHub Copilot and
+generic MCP clients. Each host has independent project consent and credentials.
+
+Installation keys are the default where supported, with optional browser OAuth.
+Pi uses native MCP and a vault-backed stdio adapter; its model-provider login is
+separate. Personal remote connectors use private credential fields when the
+account offers them. Do not put one member's key into a shared team connector;
+use individual OAuth there. ChatGPT's published connection requires OAuth
+because that host cannot present a custom key. Read the selected package's
+README and authentication guide. A documented recipe is not real-host certification.
+
+Remote hosts without local execution require hosted `oira_prepare_work_update`;
+if unavailable, no report is sent. Additional cloud/local hosts have no history
+import or automatic hooks. The native Codex and Claude Code hook packages are
+separate from hook-free remote review packages. OpenAI's approved 0.13.0 package
+is published; source and vendor directory versions can differ.
 
 <p align="center"><img src="codex/oira/assets/logo.png" width="96" alt="Oira"></p>
 
