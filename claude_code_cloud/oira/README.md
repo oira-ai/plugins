@@ -11,7 +11,8 @@ or attach its workflow instructions where the remote host supports them.
 For web hosts, configure the remote server through the host's UI. A JSON file
 on your computer is not automatically forwarded to a cloud conversation.
 
-For Pi, download the repository and run `pi install ./pi/oira` from its root.
+For Pi, run `pi install npm:@oira-oira/pi` for this package, or
+download the repository and run `pi install ./pi/oira` from its root.
 Pi 1.7.0 supports native MCP. Run `pi mcp add oira --url https://oira-oira.com/mcp`,
 `pi mcp login oira`, then `pi mcp list`. The package installs the skill;
 the separate MCP command configures the native connection. Python 3.11+ is
