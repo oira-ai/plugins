@@ -1,3 +1,15 @@
+# Additional integration candidates
+
+Candidate 0.13.0 adds Claude Code Cloud, Claude web/desktop (`claude_web`),
+Codex Cloud, ChatGPT, Grok, Grok Bot, Grok cloud agents, Antigravity,
+Cursor cloud agents, Pi, jcode and generic MCP setup packages. Installed-host
+acceptance and marketplace publication are pending. Read the selected package
+README; cloud connections do not inherit local configuration or credentials.
+Pi uses a skill and the Oira CLI rather than native MCP. Remote hosts without
+local execution require the hosted oira_prepare_work_update capability;
+if it is unavailable, no report is sent. The existing native Codex and Claude
+Code hook packages are separate from the hook-free remote review packages.
+
 <p align="center"><img src="codex/oira/assets/logo.png" width="96" alt="Oira"></p>
 
 # Oira for Claude Code, Codex, Kiro, GitHub Copilot and Cursor

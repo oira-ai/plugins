@@ -1,0 +1,17 @@
+{
+  "name": "oira",
+  "version": "0.13.0",
+  "description": "Share authorized work facts with Oira.",
+  "author": {
+    "name": "Oira-Oira"
+  },
+  "homepage": "https://oira-oira.com/coding-agent-help",
+  "repository": "https://github.com/oira-ai/plugins",
+  "license": "MIT",
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "displayName": "Oira",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Keep Oira updated on this task."
+  ]
+}

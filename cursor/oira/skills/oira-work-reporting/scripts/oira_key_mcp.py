@@ -30,6 +30,7 @@ DEFAULT_TIMEOUT_SECONDS = 30
 CONTEXT_TIMEOUT_SECONDS = 360
 CONTEXT_LONG_READ_TOOLS = frozenset({'oira_check_context', 'oira_context_check_status'})
 TOOLS = frozenset({
+    'oira_prepare_work_update',
     'oira_connection_status', 'oira_submit_work_update', 'oira_work_update_status',
     'oira_verify_setup',
     'oira_finish_history_import', 'oira_bind_context_session', 'oira_revoke_context_session',

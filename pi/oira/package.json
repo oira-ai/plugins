@@ -1,0 +1,19 @@
+{
+  "name": "@oira-oira/pi",
+  "version": "0.13.0",
+  "description": "Share authorized work facts with Oira.",
+  "author": {
+    "name": "Oira-Oira"
+  },
+  "homepage": "https://oira-oira.com/coding-agent-help",
+  "repository": "https://github.com/oira-ai/plugins",
+  "license": "MIT",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}
