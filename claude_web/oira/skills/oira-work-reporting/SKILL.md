@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Claude web and desktop
 
-Use only this host's installation. Add a custom remote connector in Claude Settings → Connectors. Use the remote HTTPS URL below, sign in, and enable Oira in this conversation. Use a remote connector for both web and desktop chat.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

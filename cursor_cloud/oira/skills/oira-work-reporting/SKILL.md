@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Cursor cloud agents
 
-Use only this host's installation. Add Oira as a remote MCP server in the cloud-agent dashboard/team marketplace. Authenticate the cloud account and enable the server for this task. A desktop .cursor/mcp.json or local plugin is not proof of cloud configuration.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://cursor.com/docs/cloud-agent/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Claude Code Cloud
 
-Use only this host's installation. Add Oira as a remote connector in your Claude account, then enable it in the cloud Code session. Check the cloud environment allows the Oira domain. Local plugin configuration is not forwarded.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://code.claude.com/docs/en/claude-code-on-the-web
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

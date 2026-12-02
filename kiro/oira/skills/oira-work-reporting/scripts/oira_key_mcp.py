@@ -85,7 +85,7 @@ def service():
 
 def valid_environment():
     parts = urlsplit(ORIGIN)
-    return bool(APP in {'codex', 'claude', 'kiro', 'copilot', 'cursor'}
+    return bool(APP in {'codex', 'claude', 'kiro', 'copilot', 'cursor', 'pi', 'antigravity', 'jcode'}
                 and ENVIRONMENT in {'production', 'development'}
                 and parts.hostname and not parts.username and not parts.password
                 and not parts.path and not parts.query and not parts.fragment
@@ -301,6 +301,14 @@ def make_server(session_factory):
             # their repr or traceback into model-visible tool output.
             return CallToolResult(is_error=True, content=[TextContent(type='text', text='oira_transport_unavailable')])
 
+    setup_guidance = (
+        'For setup, follow the setup-verification reference, wait for hook review and verify real local '
+        'execution where applicable, then use oira_verify_setup for a non-work acknowledgment. '
+        'Persist setup sessions\' exact exclusion through the installed hook helper before enabling reports. '
+        if APP in {'codex', 'claude'} else
+        'This host has no qualified automatic hooks or history import. Do not install hook helpers or '
+        'enable those capabilities. Use oira_verify_setup for a non-work acknowledgment. '
+    )
     return Server('oira-key', instructions=(
         'Use the installed Oira skill and this vault-backed transport. Check oira_connection_status first; '
         'freeze an explicitly approved oira_coding_target.v1 expected_target and pass it on every operation. '
@@ -309,11 +317,9 @@ def make_server(session_factory):
         'or credentials. With separate company-context consent and available context tools, consult Oira '
         'for accepted decisions, constraints and related work before making unsupported assumptions. '
         'Context reads and history import are separate from reporting. If a capability is not exposed, '
-        'report it as unavailable; do not substitute OAuth or invent a result. For setup, follow the '
-        'setup-verification reference, wait for hook review and verify real local execution where '
-        'applicable, then use oira_verify_setup for a non-work acknowledgment. Never invent a work update. '
+        'report it as unavailable; do not substitute OAuth or invent a result. ' + setup_guidance +
+        'Never invent a work update. '
         'Setup/verification chats are excluded from work and history import, even after setup finishes. '
-        'Persist their exact session exclusion through the installed hook helper before enabling reports. '
         'A working chat first observed midrun declares work/context before its real progress/results; '
         'never manufacture a native start or send empty setup/start work. '
         'A key, project grant or saved binding does not override native approval to disclose work. '

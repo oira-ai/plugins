@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Grok
 
-Use only this host's installation. Use the custom MCP connector flow offered by your Grok account. Business/Enterprise may require an administrator to provision the connector. If custom MCP is absent from the account, stop: a Grok model inside another editor is that editor’s integration.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://docs.x.ai/grok/connectors
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 

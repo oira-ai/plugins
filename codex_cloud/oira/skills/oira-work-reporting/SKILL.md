@@ -5,10 +5,12 @@ description: Report authorized structured work facts to an exact Oira project fr
 
 # Oira in Codex Cloud
 
-Use only this host's installation. Install the remote Oira plugin in the account/workspace used by the cloud task, if that host exposes remote MCP plugins. Verify its tools inside that cloud task. Local config.toml and desktop installations do not establish cloud availability; if the host offers no MCP tools, this route is unavailable.
+Use only this host's installation. Read [authentication](references/authentication.md)
+before setup: installation keys are the default where the host supports them;
+browser OAuth is an explicit alternative. Follow the documented host exception.
 Official host documentation: https://developers.openai.com/codex/mcp
 Environment: https://oira-oira.com. MCP URL: https://oira-oira.com/mcp.
-This package is a review candidate; installed-host acceptance is pending.
+Installed-host acceptance is pending.
 
 ## Permission and connection
 
