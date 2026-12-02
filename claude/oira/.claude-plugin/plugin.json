@@ -2,7 +2,7 @@
   "name": "oira",
   "displayName": "Oira",
   "version": "0.13.0",
-  "description": "Report structured work updates to approved Oira projects, with optional automatic milestone reminders for local Codex and Claude sessions. No transcripts, tool output or files are sent.",
+  "description": "Share authorized structured work facts with Oira through remote MCP.",
   "author": {
     "name": "Oira-Oira",
     "email": "nikita@oira-oira.com",

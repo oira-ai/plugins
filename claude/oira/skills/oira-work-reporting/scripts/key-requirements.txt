@@ -1,3 +1,0 @@
-# Optional key transport only. Install into a private venv, never global Python.
-mcp==2.2.0
-keyring==25.7.0
