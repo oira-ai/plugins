@@ -1,0 +1,52 @@
+{
+  "name": "oira",
+  "version": "0.13.0",
+  "description": "Share authorized structured work facts with Oira through remote MCP.",
+  "author": {
+    "name": "Oira-Oira",
+    "email": "nikita@oira-oira.com",
+    "url": "https://oira-oira.com"
+  },
+  "homepage": "https://oira-oira.com/coding-agent-help",
+  "repository": "https://github.com/oira-ai/plugins",
+  "license": "MIT",
+  "keywords": [
+    "oira",
+    "product",
+    "handoff",
+    "work-update",
+    "project-tracking",
+    "deferred-work"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Oira",
+    "shortDescription": "Share work updates with Oira",
+    "longDescription": "Share authorized work facts with your chosen Oira project. Uses remote MCP and hosted validation; no terminal, local hooks or history import are required.",
+    "developerName": "Oira-Oira",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://oira-oira.com",
+    "supportURL": "https://oira-oira.com/coding-agent-help",
+    "privacyPolicyURL": "https://oira-oira.com/privacy",
+    "termsOfServiceURL": "https://oira-oira.com/terms",
+    "defaultPrompt": [
+      "Set up Oira for this project.",
+      "Keep Oira updated on this task.",
+      "Prepare and share a handoff with Oira."
+    ],
+    "brandColor": "#8C4439",
+    "brandColorDark": "#BA8E81",
+    "composerIcon": "./assets/composer-icon.png",
+    "logo": "./assets/logo.png"
+  },
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/oira-work-reporting/SKILL.md"
+    }
+  }
+}
