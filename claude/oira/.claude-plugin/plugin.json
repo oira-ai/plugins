@@ -22,5 +22,6 @@
     "project-tracking",
     "deferred-work",
     "mcp"
-  ]
+  ],
+  "icon": "assets/icon.png"
 }
