@@ -1,6 +1,6 @@
 # Oira for Pi
 
-Package 0.14.0. Verified with an installation key in Pi 1.7.0 on macOS arm64. OAuth and other systems still need real-host testing. Vendor-directory publication is separate.
+Package 0.15.0. Verified with an installation key in Pi 1.7.0 on macOS arm64. OAuth and other systems still need real-host testing. Vendor-directory publication is separate.
 
 Read [authentication and setup](skills/oira-work-reporting/references/authentication.md).
 Use the installation-key route by default where supported; browser OAuth remains

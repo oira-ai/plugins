@@ -1,7 +1,7 @@
 {
   "name": "oira",
   "displayName": "Oira",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Share authorized structured work facts with Oira through remote MCP.",
   "author": {
     "name": "Oira-Oira",

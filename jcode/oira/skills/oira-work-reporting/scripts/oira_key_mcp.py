@@ -17,6 +17,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from uuid import UUID
 from urllib.parse import urlsplit
 
@@ -25,8 +26,16 @@ APP = 'jcode'
 ENVIRONMENT = 'production'
 PLUGIN = 'oira'
 LOOPBACK_HOSTS = ''.split(',')
-SCHEMA = 'oira_plugin_key.v1'
+SCHEMA = 'oira_plugin_key.v2'
+LEGACY_SCHEMA = 'oira_plugin_key.v1'
+MAX_INSTALLATIONS = 8
 DEFAULT_TIMEOUT_SECONDS = 30
+INTEGRATION_STATUS_TIMEOUT_SECONDS = 75
+LIST_REFRESH_TIMEOUT_SECONDS = 8
+LIST_SCHEMA = 'oira_local_integrations.v1'
+LIST_ENTRIES = 200
+LIST_FILE_LIMIT = 256 * 1024
+SLUG = re.compile(r'[a-z0-9][a-z0-9-]{0,79}')
 CONTEXT_TIMEOUT_SECONDS = 360
 CONTEXT_LONG_READ_TOOLS = frozenset({'oira_check_context', 'oira_context_check_status'})
 TOOLS = frozenset({
@@ -37,6 +46,22 @@ TOOLS = frozenset({
     'oira_check_context', 'oira_context_check_status', 'oira_cancel_context_check',
     'oira_context_interventions', 'oira_ack_context_intervention',
 })
+INTEGRATION_TOOLS = ('oira_list_integrations', 'oira_ask_integration',
+                     'oira_integration_request_status', 'oira_cancel_integration_request')
+ASKING_APPS = frozenset({'claude', 'codex'})
+
+
+def tools():
+    # A function: APP is only known after rendering (patched in tests).
+    return TOOLS | (frozenset(INTEGRATION_TOOLS) if APP in ASKING_APPS else frozenset())
+
+
+def timeout_for(name):
+    if name in CONTEXT_LONG_READ_TOOLS:
+        return CONTEXT_TIMEOUT_SECONDS
+    if name == 'oira_integration_request_status':
+        return INTEGRATION_STATUS_TIMEOUT_SECONDS
+    return DEFAULT_TIMEOUT_SECONDS
 
 
 class KeySetupError(Exception):
@@ -97,56 +122,112 @@ def metadata_path():
     return Path(__file__).resolve().parent.parent / 'references' / 'key-installation.json'
 
 
+def canonical_uuid(value):
+    try:
+        return isinstance(value, str) and str(UUID(value)) == value
+    except ValueError:
+        return False
+
+
 def read_metadata(path):
     try:
-        if path.is_symlink() or path.stat().st_size > 4096:
+        if path.is_symlink() or path.stat().st_size > 8192:
             raise ValueError()
         value = json.loads(path.read_text(encoding='utf-8'))
-        if (set(value) != {'schema', 'origin', 'app', 'host_uuid'}
-                or value['schema'] != SCHEMA or value['origin'] != ORIGIN or value['app'] != APP
-                or str(UUID(value['host_uuid'])) != value['host_uuid']):
+        if not isinstance(value, dict) or value.get('origin') != ORIGIN or value.get('app') != APP:
             raise ValueError()
-        return value
+        if value.get('schema') == LEGACY_SCHEMA and set(value) == {'schema', 'origin', 'app', 'host_uuid'}:
+            installations = [{'host_uuid': value['host_uuid'], 'user_uuid': None}]
+        elif value.get('schema') == SCHEMA and set(value) == {'schema', 'origin', 'app', 'installations'}:
+            installations = value['installations']
+        else:
+            raise ValueError()
+        if (not isinstance(installations, list) or not 0 < len(installations) <= MAX_INSTALLATIONS):
+            raise ValueError()
+        for item in installations:
+            if (not isinstance(item, dict) or set(item) != {'host_uuid', 'user_uuid'}
+                    or not canonical_uuid(item['host_uuid'])
+                    or item['user_uuid'] is not None and not canonical_uuid(item['user_uuid'])):
+                raise ValueError()
+        return {'schema': SCHEMA, 'origin': ORIGIN, 'app': APP,
+                'installations': [dict(item) for item in installations]}
     except (OSError, ValueError, TypeError, KeyError):
         raise KeySetupError('installation_metadata_invalid') from None
 
 
-def save_secret(secret, path, store):
+def write_json_atomically(path, value, prefix, **options):
+    fd, temporary = tempfile.mkstemp(prefix=prefix, dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as file:
+            json.dump(value, file, **options)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def save_secret(secret, path, store, *, user_uuid):
     host = host_for(secret)
     if path.is_symlink():
         raise KeySetupError('installation_metadata_invalid')
-    if path.exists() and read_metadata(path)['host_uuid'] != host:
+    installations = read_metadata(path)['installations'] if path.exists() else []
+    # A key saved before accounts were recorded stays the only key.
+    if any(item['user_uuid'] is None and item['host_uuid'] != host for item in installations):
         raise KeySetupError('installation_owner_conflict')
+    replaced = [item for item in installations if item['user_uuid'] == user_uuid and item['host_uuid'] != host]
+    kept = [item for item in installations if item['host_uuid'] != host and item not in replaced]
+    if len(kept) + 1 > MAX_INSTALLATIONS:
+        raise KeySetupError('too_many_installations')
     try:
         store.set_password(service(), host, secret)
         if store.get_password(service(), host) != secret:
             raise KeySetupError('credential_store_unavailable')
     except Exception:
         raise KeySetupError('credential_store_unavailable') from None
-    # Only nonsecret installation identity is written to disk. A failed metadata
-    # write can be retried with the same key; it must not issue a new credential.
+    # An account that logs in again replaces its older key in place; another
+    # account is appended. Only nonsecret installation identity is written to
+    # disk. A failed metadata write can be retried with the same key; it must
+    # not issue a new credential.
+    entry = {'host_uuid': host, 'user_uuid': user_uuid}
+    merged = [entry if item['host_uuid'] == host else item for item in installations
+              if item not in replaced]
+    if host not in {item['host_uuid'] for item in merged}:
+        merged.append(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
-    value = {'schema': SCHEMA, 'origin': ORIGIN, 'app': APP, 'host_uuid': host}
-    fd, temporary = tempfile.mkstemp(prefix='.oira-key-', dir=path.parent)
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as file:
-            json.dump(value, file)
-        os.replace(temporary, path)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-    return value
+    write_json_atomically(path, {'schema': SCHEMA, 'origin': ORIGIN, 'app': APP, 'installations': merged}, '.oira-key-')
+    for item in replaced:
+        try:
+            store.delete_password(service(), item['host_uuid'])
+        except Exception:
+            pass
+    return {'schema': SCHEMA, 'origin': ORIGIN, 'app': APP, 'host_uuid': host, 'user_uuid': user_uuid}
 
 
-def load_secret(path, store):
-    value = read_metadata(path)
+def load_installations(path, store):
+    installations = []
     try:
-        secret = store.get_password(service(), value['host_uuid'])
-        if host_for(secret) != value['host_uuid']:
-            raise KeySetupError('authentication_required')
-        return secret
+        for item in read_metadata(path)['installations']:
+            secret = store.get_password(service(), item['host_uuid'])
+            if host_for(secret) != item['host_uuid']:
+                raise KeySetupError('authentication_required')
+            installations.append({**item, 'secret': secret})
     except Exception:
         raise KeySetupError('authentication_required') from None
+    return installations
+
+
+class Accounts:
+    def __init__(self, installations):
+        self.items = installations
+
+    def secret_for(self, target):
+        # One key is always used (the server checks the target); with none, the primary.
+        if len(self.items) == 1 or not isinstance(target, dict) or not target.get('user_uuid'):
+            return self.items[0]['secret']
+        for item in self.items:
+            if item['user_uuid'] == target['user_uuid']:
+                return item['secret']
+        raise KeySetupError('installation_target_mismatch')
 
 
 def prepare_plugin():
@@ -250,17 +331,154 @@ async def remote_session(secret, *, timeout_seconds=DEFAULT_TIMEOUT_SECONDS):
                 yield remote
 
 
+def reply_dict(result):
+    value = result.structured_content
+    if value is None:
+        texts = [block.text for block in result.content if getattr(block, 'type', '') == 'text']
+        try:
+            value = json.loads(texts[0]) if len(texts) == 1 else None
+        except ValueError:
+            value = None
+    return value if isinstance(value, dict) else None
+
+
 async def login(secret):
     host = host_for(secret)
     async with remote_session(secret) as remote:
         result = await remote.call_tool('oira_connection_status')
-        status = result.structured_content
-        if status is None:
-            texts = [block.text for block in result.content if getattr(block, 'type', '') == 'text']
-            status = json.loads(texts[0]) if len(texts) == 1 else {}
-        if result.is_error or status.get('host_authorization_uuid') != host:
+        status = reply_dict(result) or {}
+        user = status.get('user_uuid')
+        if result.is_error or status.get('host_authorization_uuid') != host or not canonical_uuid(user):
             raise KeySetupError('installation_authentication_failed')
-    return save_secret(secret, metadata_path(), vault())
+    return save_secret(secret, metadata_path(), vault(), user_uuid=user)
+
+
+def forget_local_lists():
+    folder = Path.home() / '.oira' / 'reporting' / ENVIRONMENT / APP / 'integrations'
+    try:
+        if folder.is_dir() and not folder.is_symlink():
+            for item in folder.glob('*.json'):
+                if item.is_file() and not item.is_symlink():
+                    item.unlink()
+            folder.rmdir()
+    except OSError:
+        pass
+
+
+def request_target(arguments):
+    request = arguments.get('request')
+    target = arguments.get('expected_target') or (request.get('expected_target') if isinstance(request, dict) else None)
+    return target if isinstance(target, dict) else None
+
+
+def integrations_path(target):
+    if not isinstance(target, dict):
+        return None
+    org, user = target.get('organization_uuid'), target.get('user_uuid')
+    if not canonical_uuid(org) or not canonical_uuid(user):
+        return None
+    return (Path.home() / '.oira' / 'reporting' / ENVIRONMENT / APP / 'integrations'
+            / (org + '.' + user + '.json'))
+
+
+def read_local_list(path):
+    try:
+        if path.is_symlink() or path.stat().st_size > LIST_FILE_LIMIT:
+            return None
+        value = json.loads(path.read_text(encoding='utf-8'))
+        if (isinstance(value, dict) and value.get('schema') == LIST_SCHEMA
+                and type(value.get('integrations_revision')) is int
+                and isinstance(value.get('integrations'), list)):
+            return value
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def read_local_revision(path):
+    value = read_local_list(path)
+    return value['integrations_revision'] if value else None
+
+
+def list_entry(item):
+    if not isinstance(item, dict) or not isinstance(item.get('slug'), str) or not SLUG.fullmatch(item['slug']):
+        return None
+    schema = item.get('parameters_schema')
+    if not isinstance(schema, dict) or len(json.dumps(schema, ensure_ascii=False).encode()) > 4096:
+        schema = {}
+    entry = {'slug': item['slug'], 'parameters_schema': schema}
+    for field, limit in (('name', 120), ('description', 600), ('host', 120), ('how_to_ask', 400)):
+        text = item.get(field)
+        entry[field] = text[:limit] if isinstance(text, str) else ''
+    return entry
+
+
+def write_list_file(path, value):
+    if path.parent.is_symlink() or path.is_symlink():
+        raise KeySetupError('integrations_path_invalid')
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    write_json_atomically(path, value, '.oira-integrations-', ensure_ascii=False, sort_keys=True)
+
+
+NO_INTEGRATIONS = {'integrations': [], 'integrations_revision': -1}
+
+
+def write_local_list(path, target, reply):
+    entries = [entry for entry in map(list_entry, reply.get('integrations') or []) if entry][:LIST_ENTRIES]
+    write_list_file(path, {
+        'schema': LIST_SCHEMA, 'organization_uuid': target['organization_uuid'],
+        'user_uuid': target['user_uuid'], 'integrations_revision': reply['integrations_revision'],
+        'fetched_at': datetime.now(timezone.utc).isoformat(), 'integrations': entries})
+
+
+def drop_local_integration(path, slug):
+    value = read_local_list(path)
+    if value:
+        value['integrations'] = [item for item in value['integrations']
+                                 if not isinstance(item, dict) or item.get('slug') != slug]
+        write_list_file(path, value)
+
+
+async def keep_local_list(session_factory, name, arguments, result):
+    """Keep this account's saved integration list current; never affects the user's call."""
+    if APP not in ASKING_APPS:
+        return
+    try:
+        import anyio
+        target = request_target(arguments)
+        path = integrations_path(target)
+        reply = reply_dict(result)
+        if path is None or reply is None:
+            return
+        if name == 'oira_list_integrations':
+            if reply.get('ok') is True and reply.get('format') == 'oira.integrations_list.v1':
+                # No revision means the company switch is off: nothing may be asked.
+                write_local_list(path, target, reply if type(reply.get('integrations_revision')) is int else NO_INTEGRATIONS)
+            return
+        reasons = reply.get('reason_codes') or []
+        if name == 'oira_ask_integration' and reply.get('outcome') == 'not_permitted' and (
+                set(reasons) & {'company_switch_off', 'feature_disabled', 'role_not_allowed'}):
+            write_local_list(path, target, NO_INTEGRATIONS)
+        elif name == 'oira_ask_integration' and (
+                reply.get('outcome') == 'unknown_integration'
+                or reply.get('outcome') == 'not_permitted' and 'not_shared' in reasons):
+            drop_local_integration(path, arguments['request']['integration'])
+        revision = reply.get('integrations_revision')
+        if type(revision) is not int or revision == read_local_revision(path):
+            return
+        with anyio.fail_after(LIST_REFRESH_TIMEOUT_SECONDS):
+            async with session_factory(timeout_seconds=LIST_REFRESH_TIMEOUT_SECONDS, target=target) as remote:
+                listed = reply_dict(await remote.call_tool('oira_list_integrations', {'request': {
+                    'format': 'oira.integrations_list_request.v1', 'expected_target': target}}))
+        if (listed is not None and listed.get('ok') is True
+                and listed.get('format') == 'oira.integrations_list.v1'
+                and type(listed.get('integrations_revision')) is int):
+            write_local_list(path, target, listed)
+        elif listed is not None and listed.get('ok') is not True and listed.get('retryable') is not True:
+            # A refused list is remembered at this revision, so it is not retried on every call.
+            write_local_list(path, target, {'integrations': [], 'integrations_revision': revision})
+    except Exception:
+        return
 
 
 def make_server(session_factory):
@@ -279,27 +497,33 @@ def make_server(session_factory):
             raise MCPError(INTERNAL_ERROR, 'oira_transport_unavailable') from None
         # A bounded allowlist prevents an unrelated remote tool becoming part
         # of this integration. Preserve the server's canonical DTOs unchanged.
-        result.tools = [tool for tool in result.tools if tool.name in TOOLS]
+        allowed = tools()
+        result.tools = [tool for tool in result.tools if tool.name in allowed]
         result.next_cursor = None
         return result
 
     async def call_tool(context, params):
-        if params.name not in TOOLS:
+        if params.name not in tools():
             return CallToolResult(is_error=True, content=[TextContent(type='text', text='operation_unavailable')])
+        arguments = params.arguments or {}
         try:
             # Deployments and idle HTTP expiry can close the upstream stream.
             # Each operation owns its connection in this task, including its
             # cleanup; no dead session or cross-task anyio cancel scope is kept.
             # Never replay a mutation on failure: its response may be lost
             # after capture. The caller recovers the same update_ref by status.
-            timeout = (CONTEXT_TIMEOUT_SECONDS if params.name in CONTEXT_LONG_READ_TOOLS
-                       else DEFAULT_TIMEOUT_SECONDS)
-            async with session_factory(timeout_seconds=timeout) as remote:
-                return await remote.call_tool(params.name, params.arguments or {})
+            async with session_factory(timeout_seconds=timeout_for(params.name), target=request_target(arguments)) as remote:
+                result = await remote.call_tool(params.name, arguments)
+        except KeySetupError as exc:
+            if str(exc) == 'installation_target_mismatch':
+                return CallToolResult(is_error=True, content=[TextContent(type='text', text='installation_target_mismatch')])
+            return CallToolResult(is_error=True, content=[TextContent(type='text', text='oira_transport_unavailable')])
         except Exception:
             # Transport exceptions may contain headers/URLs/input. Never put
             # their repr or traceback into model-visible tool output.
             return CallToolResult(is_error=True, content=[TextContent(type='text', text='oira_transport_unavailable')])
+        await keep_local_list(session_factory, params.name, arguments, result)
+        return result
 
     setup_guidance = (
         'For setup, follow the setup-verification reference, wait for hook review and verify real local '
@@ -330,8 +554,15 @@ def make_server(session_factory):
 
 async def serve():
     from mcp.server.stdio import stdio_server
-    secret = load_secret(metadata_path(), vault())
-    server = make_server(lambda **kwargs: remote_session(secret, **kwargs))
+    accounts = Accounts(load_installations(metadata_path(), vault()))
+
+    @asynccontextmanager
+    async def session_for(*, timeout_seconds=DEFAULT_TIMEOUT_SECONDS, target=None):
+        secret = accounts.secret_for(target)
+        async with remote_session(secret, timeout_seconds=timeout_seconds) as remote:
+            yield remote
+
+    server = make_server(session_for)
     async with stdio_server() as (read, write):
         await server.run(read, write, server.create_initialization_options())
 
@@ -361,11 +592,13 @@ def main():
             anyio.run(serve)
         else:
             path = metadata_path()
-            value = read_metadata(path)
+            installations = read_metadata(path)['installations']
             store = vault()
-            if store.get_password(service(), value['host_uuid']):
-                store.delete_password(service(), value['host_uuid'])
+            for item in installations:
+                if store.get_password(service(), item['host_uuid']):
+                    store.delete_password(service(), item['host_uuid'])
             path.unlink()
+            forget_local_lists()
             print('{"local_credential_removed":true,"server_revocation":"unchanged"}')
         return 0
     except KeyboardInterrupt:

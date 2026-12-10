@@ -1,6 +1,6 @@
 # Oira for Any MCP client
 
-Package 0.14.0. Installed-host acceptance is pending. Vendor-directory publication is separate.
+Package 0.15.0. Installed-host acceptance is pending. Vendor-directory publication is separate.
 
 Read [authentication and setup](skills/oira-work-reporting/references/authentication.md).
 Use the installation-key route by default where supported; browser OAuth remains
