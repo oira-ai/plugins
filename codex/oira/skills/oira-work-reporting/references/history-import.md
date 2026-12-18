@@ -44,6 +44,11 @@ project's folder or inside it, with turns inside the window.
   example `<environment_context>`) or with `# AGENTS.md instructions`: Codex
   injects those; the user did not write them.
 
+For an eligible personal default, use the timestamp on the original user
+message. Use saved rules only when their original personal authorship, date and
+project are visible in the approved archive. Skip injected workspace rules and
+do not open other instruction files to supply missing provenance.
+
 ## Helper threads
 
 A helper's prompt was written by Codex, not by the user, and its work is

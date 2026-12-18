@@ -1,5 +1,189 @@
 {
   "$defs": {
+    "PracticeInstructionV2": {
+      "additionalProperties": false,
+      "description": "An explicitly attributed instruction, limited to the approved report target.",
+      "properties": {
+        "action": {
+          "enum": [
+            "assert",
+            "correct",
+            "withdraw"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "binding_ref": {
+          "anyOf": [
+            {
+              "description": "A random version-4 UUID in canonical lowercase form.",
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Binding Ref"
+        },
+        "conditions": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 8,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conditions"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "description": "Timezone-aware RFC 3339, for example 2026-10-11T09:30:00Z.",
+              "maxLength": 35,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "description": "Timezone-aware RFC 3339, for example 2026-10-11T09:30:00Z.",
+              "maxLength": 35,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "key": {
+          "description": "A short local label: lowercase letter first, then a-z, 0-9, _ or -.",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "local_history_default": {
+          "anyOf": [
+            {
+              "const": true,
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Approved history only. Attributed standing development preference private to the importing account and project.",
+          "title": "Local History Default"
+        },
+        "operation_ref": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[!-~]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Ref"
+        },
+        "original_message_ref": {
+          "anyOf": [
+            {
+              "description": "A random version-4 UUID in canonical lowercase form.",
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Permitted history only. Exact first-party message with an existing verified task instruction source.",
+          "title": "Original Message Ref"
+        },
+        "predecessor_fact_handle": {
+          "anyOf": [
+            {
+              "pattern": "^uh_[a-z2-7]{26}\\.[a-z][a-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predecessor Fact Handle"
+        },
+        "root_fact_handle": {
+          "anyOf": [
+            {
+              "pattern": "^uh_[a-z2-7]{26}\\.[a-z][a-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Root Fact Handle"
+        },
+        "scope": {
+          "enum": [
+            "task",
+            "personal",
+            "project"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "value": {
+          "description": "A short local label: lowercase letter first, then a-z, 0-9, _ or -.",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "scope",
+        "action"
+      ],
+      "title": "PracticeInstructionV2",
+      "type": "object"
+    },
     "VersionRefV2": {
       "additionalProperties": false,
       "properties": {
@@ -453,6 +637,17 @@
           ],
           "default": null,
           "title": "Occurred At"
+        },
+        "practice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PracticeInstructionV2"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "repeats": {
           "anyOf": [

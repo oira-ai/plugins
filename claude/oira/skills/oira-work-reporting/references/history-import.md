@@ -48,6 +48,11 @@ Use only sessions in this project's folder with turns inside the window.
 - A fact's `occurred_at` is the `timestamp` of the turn it comes from: the
   final reply's, or the prompt's when the turn has none.
 
+For an eligible personal default, use the timestamp on the original human
+prompt. Use saved rules only when their original personal authorship, date and
+project are visible in the approved archive. Skip injected workspace rules and
+do not open other instruction files to supply missing provenance.
+
 ## Helper threads
 
 A subagent's prompt was written by you, not by the user, and its work is part

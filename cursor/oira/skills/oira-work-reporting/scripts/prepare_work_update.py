@@ -214,7 +214,12 @@ WORK_FIELDS = {
 }
 FACT_FIELDS = {
     'fact_ref', 'kind', 'status', 'statement', 'basis', 'confidence',
-    'occurred_at', 'uncertainty', 'repeats',
+    'occurred_at', 'uncertainty', 'repeats', 'practice',
+}
+PRACTICE_FIELDS = {
+    'key', 'value', 'scope', 'action', 'binding_ref', 'root_fact_handle',
+    'predecessor_fact_handle', 'operation_ref', 'effective_from', 'effective_until',
+    'conditions', 'original_message_ref', 'local_history_default',
 }
 DETAIL_FIELDS = {
     'detail_ref', 'kind', 'description', 'subject_labels', 'function_labels',
@@ -244,7 +249,7 @@ REVISION_FIELDS = {'fact_handle', 'revision_kind', 'supporting_fact_refs'}
 # the candidate made up is never repeated (it could itself hold a secret):
 # it is shown as ``*``.
 PATH_NAMES = frozenset().union(
-    ENVELOPE_FIELDS, WORK_FIELDS, FACT_FIELDS, DETAIL_FIELDS,
+    ENVELOPE_FIELDS, WORK_FIELDS, FACT_FIELDS, PRACTICE_FIELDS, DETAIL_FIELDS,
     VERSION_REF_FIELDS, MENTION_FIELDS, REFERENCE_FIELDS, TARGET_FIELDS,
     RELATION_FIELDS, CODE_FIELDS, CONTINUITY_FIELDS, DEFERRAL_FIELDS,
     REVISION_FIELDS,
@@ -668,6 +673,84 @@ def _fact_findings(path, value):
         found.extend(_token_findings(
             _join(path, 'repeats'), fact['repeats'], FACT_HANDLE,
         ))
+    if 'practice' in fact:
+        practice_path = _join(path, 'practice')
+        found.extend(_practice_findings(practice_path, fact['practice']))
+        practice = fact['practice']
+        if isinstance(practice, dict) and 'local_history_default' in practice and (
+            set(fact) - {'fact_ref', 'kind', 'status', 'statement', 'basis', 'confidence', 'occurred_at', 'practice'}
+            or isinstance(fact.get('statement'), str) and len(fact['statement']) > 500
+        ):
+            found.append(Finding(practice_path, 'private_history_default_requires_standing_preference'))
+        if (fact.get('basis') != 'user_statement_paraphrase'
+                or fact.get('kind') != 'decision' or fact.get('status') != 'accepted'
+                or fact.get('repeats') is not None):
+            found.append(Finding(practice_path, 'practice_requires_attributed_direction'))
+    return found
+
+
+def _practice_findings(path, value):
+    required = ('key', 'value', 'scope', 'action')
+    item, found = _object(path, value, PRACTICE_FIELDS, required)
+    if item is None:
+        return found
+    if 'local_history_default' in item:
+        if (item['local_history_default'] is not True or item.get('scope') != 'personal'
+                or item.get('action') != 'assert' or set(item) - {*required, 'local_history_default'}):
+            found.append(Finding(path, 'private_history_default_requires_personal_assertion'))
+        for field in ('key', 'value'):
+            if field in item:
+                found.extend(_token_findings(_join(path, field), item[field], LOCAL_REF))
+        return found
+    if 'binding_ref' not in item:
+        found.append(Finding(_join(path, 'binding_ref'), 'required'))
+    for field in ('key', 'value', 'binding_ref', 'root_fact_handle', 'predecessor_fact_handle'):
+        if field in item:
+            pattern = RANDOM_REF if field == 'binding_ref' else (
+                FACT_HANDLE if field.endswith('handle') else LOCAL_REF
+            )
+            found.extend(_token_findings(_join(path, field), item[field], pattern))
+    scope = item.get('scope')
+    found.extend(_enum_findings(_join(path, 'scope'), scope, ('task', 'personal', 'project')))
+    if 'operation_ref' in item:
+        ref = item['operation_ref']
+        if not isinstance(ref, str) or re.fullmatch(r'[!-~]{1,128}', ref) is None:
+            found.append(Finding(_join(path, 'operation_ref'), 'invalid_reference'))
+    if (scope == 'task') != ('operation_ref' in item):
+        found.append(Finding(_join(path, 'operation_ref'), 'practice_task_operation_required'))
+    if 'conditions' in item:
+        found.extend(_labels_findings(_join(path, 'conditions'), item['conditions'], maximum=8, max_chars=256))
+    effective_dates = []
+    for field in ('effective_from', 'effective_until'):
+        if field in item:
+            problems = _timestamp_findings(_join(path, field), item[field])
+            found.extend(problems)
+            if not problems:
+                effective_dates.append(item[field])
+    if len(effective_dates) == 2:
+        from datetime import datetime
+
+        start, end = (datetime.fromisoformat(value.replace('Z', '+00:00')) for value in effective_dates)
+        if end <= start:
+            found.append(Finding(_join(path, 'effective_until'), 'practice_interval_invalid'))
+    action = item.get('action')
+    found.extend(_enum_findings(_join(path, 'action'), action, ('assert', 'correct', 'withdraw')))
+    if action == 'withdraw' and 'effective_until' in item:
+        found.append(Finding(_join(path, 'effective_until'), 'withdrawal_cannot_expire'))
+    lineage = ('root_fact_handle', 'predecessor_fact_handle')
+    if 'original_message_ref' in item:
+        found.extend(_token_findings(
+            _join(path, 'original_message_ref'), item['original_message_ref'], RANDOM_REF,
+        ))
+        if scope != 'task' or any(field in item for field in (
+            *lineage, 'effective_from', 'effective_until', 'conditions',
+        )):
+            found.append(Finding(path, 'original_practice_requires_exact_source'))
+        return found
+    if action == 'assert' and any(field in item for field in lineage):
+        found.append(Finding(path, 'practice_assert_has_predecessor'))
+    if action in ('correct', 'withdraw') and any(field not in item for field in lineage):
+        found.append(Finding(path, 'practice_predecessor_required'))
     return found
 
 
@@ -799,6 +882,7 @@ def _work_findings(path, value, fact_refs_by_work=None):
 
     fact_refs = set()
     fact_kinds = {}
+    private_refs = set()
     if work.get('facts') is not None:
         facts_path = _join(path, 'facts')
         items, problems = _list(facts_path, work['facts'], maximum=MAX_FACTS, minimum=1)
@@ -811,8 +895,14 @@ def _work_findings(path, value, fact_refs_by_work=None):
                 if ref in fact_refs:
                     found.append(Finding(_join(item_path, 'fact_ref'), 'duplicate'))
                 fact_refs.add(ref)
-                if isinstance(item.get('kind'), str):
+                practice = item.get('practice')
+                if isinstance(practice, dict) and practice.get('local_history_default') is True:
+                    private_refs.add(ref)
+                elif isinstance(item.get('kind'), str):
                     fact_kinds[ref] = item['kind']
+        fact_refs.difference_update(private_refs)
+        if private_refs and not fact_refs:
+            found.append(Finding(facts_path, 'private_history_defaults_require_independent_work'))
         kinds = {
             item['kind'] for item in (items or ())
             if isinstance(item, dict) and isinstance(item.get('kind'), str)
@@ -1132,6 +1222,16 @@ def validate_update(value) -> list:
                     found.append(Finding(_join(item_path, 'work_ref'), 'duplicate'))
                 refs.add(ref)
             facts = item.get('facts') if isinstance(item, dict) else None
+            if not history and isinstance(facts, list):
+                for position, fact in enumerate(facts):
+                    practice = fact.get('practice') if isinstance(fact, dict) else None
+                    if isinstance(practice, dict):
+                        for field in ('original_message_ref', 'local_history_default'):
+                            if field in practice:
+                                found.append(Finding(
+                                    f'{item_path}.facts[{position}].practice.{field}',
+                                    'history_import_only',
+                                ))
             if history and isinstance(facts, list):
                 found.extend(
                     Finding(f'{item_path}.facts[{position}].occurred_at',

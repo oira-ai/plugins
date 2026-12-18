@@ -32,6 +32,86 @@ and never claim the list of work is complete.
 - [ ] Technical facts other work depends on (see lenses below).
 - [ ] Code coordinates: remote, branch, commits created, pull requests.
 
+## Human direction during permitted import and live work
+
+Read the original human instruction together with the question it answers.
+Split independently changeable clauses. Keep the reason, condition, scope,
+exception, responsible speaker and stated end with each. A request to verify
+something is a commitment. Report a verification only when it occurred.
+Distinguish a lasting practice from a task-only stop or a single approval.
+A correction replaces only what it addresses. Preserve other obligations.
+Apply local task changes immediately, even when reporting is disabled.
+
+Use only supported facts and revision references. Mark a human paraphrase
+as such, distinguish an inference and a relayed report, and identify repeats
+of an earlier observation when possible. A copied instruction or the agent's
+own suggestion adds no independent support. Never elevate a private preference,
+a quoted message or an inferred owner to a company decision. Exclude setup
+sessions and unrelated personal details. Send no raw prompts or transcripts.
+
+### Reporting a reusable direction
+
+When the connected tool accepts `practice` and the user authorized that
+specific report, attach it to a new accepted `decision` whose basis is
+`user_statement_paraphrase`. Use the existing local choice `key` and
+`value` when known, the exact approved `binding_ref` and the smallest
+supported `scope`. For `task`, also include the exact current `operation_ref`.
+Use `personal` or `project` only for explicit standing direction. Keep
+conditions and exceptions in the statement. Include explicit effective
+dates when known. A report preserves attribution and cannot certify a
+human approval or widen the audience.
+
+Use `action` of `assert` for the first observation. For `correct` and
+`withdraw`, include the returned `root_fact_handle` and the last accepted
+`predecessor_fact_handle`. Never manufacture these references. If the
+binding, permission, scope or lineage is missing, keep the direct instruction
+local and report only ordinary permitted facts. Preserve repeats as repeats
+without a second practice vote.
+
+### Personal defaults from approved history
+
+Import a safe standing development preference only from the importing user's
+original dated prompt, or their dated personal rule already captured with its
+author and project in eligible history. Use the original author's timestamp
+inside the approved window. Exclude setup chats, injected rules, quoted or
+forwarded instructions, shared project or company rules, agent inferences and
+unrelated personal details. Leave task-only restrictions, authorization,
+permission changes and commitments out of this path.
+
+Use the marked fact below only when the active history workflow supports it.
+Attach it to a genuine work entry in the same eligible session. That work needs
+its own reportable facts and structure. Keep the rule text only in this marked
+fact, out of titles, outcomes, ordinary facts, details and summaries. Leave the
+fact out of Work relations and local supporting references. A rule alone never
+creates a Work item. Use an existing choice key and value when you know them.
+Keep any qualification in the single paraphrased statement of up to 500
+characters. Omit binding, operation, message, practice dates, conditions and
+lineage fields.
+
+```json
+{
+  "fact_ref": "checkout-testing-default",
+  "kind": "decision",
+  "status": "accepted",
+  "statement": "For checkout changes in this project, run the checkout tests before finishing.",
+  "basis": "user_statement_paraphrase",
+  "confidence": "0.95",
+  "occurred_at": "2026-10-02T09:40:00Z",
+  "practice": {
+    "key": "checkout-tests",
+    "value": "run",
+    "scope": "personal",
+    "action": "assert",
+    "local_history_default": true
+  }
+}
+```
+
+Oira can apply the imported default immediately for that account and project.
+Current task directions and applicable managed rules take precedence. The
+owner can confirm or dismiss it in Oira. Preserve its attributed origin and
+keep it out of team guidance, decisions and approval claims.
+
 ## Facts
 
 Write for a teammate deciding what to do next. Prefer one short, complete

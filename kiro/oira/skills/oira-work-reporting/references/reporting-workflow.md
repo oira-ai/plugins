@@ -380,6 +380,26 @@ imports must not read past sessions.
    thread's prompt is yours. A session without meaningful work sends
    nothing; a large one continues in the same stream with the next
    `sequence`.
+
+   An imported paraphrase remains attributed history. Use the optional
+   `practice.original_message_ref` only if a trusted first-party host already
+   supplied the exact Oira message reference for a verified private task
+   instruction. Send its original task binding, operation, choice key, value,
+   action and occurrence time. Oira looks up the original message and its
+   correction lineage. Omit dates, conditions and report fact handles within
+   this practice object. The original task audience applies after replay.
+   A local archive turn ID or supplied author label cannot serve as this
+   reference. Never fetch or include private message content to fill this field.
+
+   An approved history import can also carry a [personal development
+   default](extraction-guide.md#personal-defaults-from-approved-history) with
+   the genuine work it came from. Require `reporting.personal_history_defaults`
+   to be `true` in `oira_connection_status` for the exact approved target while
+   its history window is open. If the capability is absent or false, omit the
+   entire private fact and continue the ordinary import. Keep its text out of
+   ordinary Work facts. Decide before reserving the update. Keep an existing
+   update and its exact payload when recovering a lost response.
+
 4. Before sending a session, call `oira_work_update_status` with the
    `project_label` and its `stream_ref`:
    - `capture: not_captured`: send it from `sequence` 1.

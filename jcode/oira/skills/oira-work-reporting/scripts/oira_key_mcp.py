@@ -44,7 +44,7 @@ TOOLS = frozenset({
     'oira_verify_setup',
     'oira_finish_history_import', 'oira_bind_context_session', 'oira_revoke_context_session',
     'oira_check_context', 'oira_context_check_status', 'oira_cancel_context_check',
-    'oira_context_interventions', 'oira_ack_context_intervention',
+    'oira_context_interventions', 'oira_ack_context_intervention', 'oira_assign_context_task', 'oira_read_pinned_github_code',
 })
 INTEGRATION_TOOLS = ('oira_list_integrations', 'oira_ask_integration',
                      'oira_integration_request_status', 'oira_cancel_integration_request')

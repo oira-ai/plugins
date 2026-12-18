@@ -171,6 +171,151 @@
       "title": "AgentContextAckV1",
       "type": "object"
     },
+    "AgentContextAssignmentV1": {
+      "$defs": {
+        "CodingTargetV1": {
+          "additionalProperties": false,
+          "properties": {
+            "connection_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Connection Uuid",
+              "type": "string"
+            },
+            "environment": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Environment",
+              "type": "string"
+            },
+            "grant_generation": {
+              "minimum": 1,
+              "title": "Grant Generation",
+              "type": "integer"
+            },
+            "grant_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Grant Uuid",
+              "type": "string"
+            },
+            "mapping_revision": {
+              "minimum": 1,
+              "title": "Mapping Revision",
+              "type": "integer"
+            },
+            "organization_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Organization Uuid",
+              "type": "string"
+            },
+            "project_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Project Uuid",
+              "type": "string"
+            },
+            "resource_authority_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Resource Authority Uuid",
+              "type": "string"
+            },
+            "resource_epoch": {
+              "minimum": 1,
+              "title": "Resource Epoch",
+              "type": "integer"
+            },
+            "schema": {
+              "const": "oira_coding_target.v1",
+              "default": "oira_coding_target.v1",
+              "title": "Schema",
+              "type": "string"
+            },
+            "user_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "User Uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "environment",
+            "user_uuid",
+            "organization_uuid",
+            "project_uuid",
+            "connection_uuid",
+            "resource_authority_uuid",
+            "resource_epoch",
+            "grant_uuid",
+            "grant_generation",
+            "mapping_revision"
+          ],
+          "title": "CodingTargetV1",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "binding_generation": {
+          "description": "The generation returned with that same session binding.",
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Binding Generation",
+          "type": "integer"
+        },
+        "check_ref": {
+          "description": "Your current check for the assignment being handed off.",
+          "maxLength": 36,
+          "minLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Check Ref",
+          "type": "string"
+        },
+        "expected_target": {
+          "$ref": "#/$defs/CodingTargetV1",
+          "description": "Copy the complete explicitly approved target object unchanged from connection status; never reconstruct its UUIDs."
+        },
+        "format": {
+          "const": "oira.context_assignment.v1",
+          "default": "oira.context_assignment.v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "session_binding_ref": {
+          "description": "The exact session_binding_ref returned by the successful context binding, including on status calls and rechecks.",
+          "maxLength": 36,
+          "minLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Binding Ref",
+          "type": "string"
+        },
+        "target_check_ref": {
+          "description": "Current check returned by the explicitly delegated agent on a separate binding for this user and project. Never infer assignment from a title, Work or text.",
+          "maxLength": 36,
+          "minLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Target Check Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_target",
+        "session_binding_ref",
+        "binding_generation",
+        "check_ref",
+        "target_check_ref"
+      ],
+      "title": "AgentContextAssignmentV1",
+      "type": "object"
+    },
     "AgentContextCancelV1": {
       "$defs": {
         "CodingTargetV1": {
@@ -436,6 +581,20 @@
           "title": "Client Request Ref",
           "type": "string"
         },
+        "effective_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Explicit UTC date-time for the effective window of currently authorized scheduled facts.",
+          "title": "Effective At"
+        },
         "evidence_hints": {
           "description": "Optional exact record/domain/subject/artifact UUID references already known to the caller. Omit when unknown; put search topics in question.",
           "items": {
@@ -461,6 +620,12 @@
         "include_discussion_refs": {
           "default": false,
           "title": "Include Discussion Refs",
+          "type": "boolean"
+        },
+        "include_practices": {
+          "default": false,
+          "description": "Request applicable working instructions in the initial reply when the target advertises supports_practices. Evidence follows on the same check. A practice grants no authority.",
+          "title": "Include Practices",
           "type": "boolean"
         },
         "intent_revision": {
@@ -552,6 +717,95 @@
       "type": "object"
     },
     "AgentContextCheckResponseV1": {
+      "$defs": {
+        "PracticeItemV1": {
+          "additionalProperties": false,
+          "description": "One current instruction for the authenticated requester and task.",
+          "properties": {
+            "conditions": {
+              "items": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 16,
+              "title": "Conditions",
+              "type": "array"
+            },
+            "key": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Key",
+              "type": "string"
+            },
+            "references": {
+              "items": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 16,
+              "title": "References",
+              "type": "array"
+            },
+            "revision": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Revision",
+              "type": "string"
+            },
+            "scope": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Scope",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "text",
+            "revision",
+            "scope"
+          ],
+          "title": "PracticeItemV1",
+          "type": "object"
+        },
+        "PracticeReplyV1": {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/PracticeItemV1"
+              },
+              "maxItems": 32,
+              "title": "Items",
+              "type": "array"
+            },
+            "status": {
+              "enum": [
+                "current",
+                "empty",
+                "partial",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "items"
+          ],
+          "title": "PracticeReplyV1",
+          "type": "object"
+        }
+      },
       "additionalProperties": false,
       "properties": {
         "binding_generation": {
@@ -675,6 +929,17 @@
           ],
           "default": null,
           "title": "Poll After Ms"
+        },
+        "practices": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PracticeReplyV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "reason_codes": {
           "items": {
@@ -1379,6 +1644,176 @@
       ],
       "title": "AgentContextStatusV1",
       "type": "object"
+    },
+    "PinnedGitHubReadV1": {
+      "$defs": {
+        "CodingTargetV1": {
+          "additionalProperties": false,
+          "properties": {
+            "connection_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Connection Uuid",
+              "type": "string"
+            },
+            "environment": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Environment",
+              "type": "string"
+            },
+            "grant_generation": {
+              "minimum": 1,
+              "title": "Grant Generation",
+              "type": "integer"
+            },
+            "grant_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Grant Uuid",
+              "type": "string"
+            },
+            "mapping_revision": {
+              "minimum": 1,
+              "title": "Mapping Revision",
+              "type": "integer"
+            },
+            "organization_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Organization Uuid",
+              "type": "string"
+            },
+            "project_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Project Uuid",
+              "type": "string"
+            },
+            "resource_authority_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Resource Authority Uuid",
+              "type": "string"
+            },
+            "resource_epoch": {
+              "minimum": 1,
+              "title": "Resource Epoch",
+              "type": "integer"
+            },
+            "schema": {
+              "const": "oira_coding_target.v1",
+              "default": "oira_coding_target.v1",
+              "title": "Schema",
+              "type": "string"
+            },
+            "user_uuid": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "User Uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "environment",
+            "user_uuid",
+            "organization_uuid",
+            "project_uuid",
+            "connection_uuid",
+            "resource_authority_uuid",
+            "resource_epoch",
+            "grant_uuid",
+            "grant_generation",
+            "mapping_revision"
+          ],
+          "title": "CodingTargetV1",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "base_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Url"
+        },
+        "binding_generation": {
+          "description": "The generation returned with that same session binding.",
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Binding Generation",
+          "type": "integer"
+        },
+        "comparison": {
+          "default": "direct",
+          "enum": [
+            "direct",
+            "merge_base",
+            "first_parent"
+          ],
+          "title": "Comparison",
+          "type": "string"
+        },
+        "continuation": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Continuation"
+        },
+        "expected_target": {
+          "$ref": "#/$defs/CodingTargetV1",
+          "description": "Copy the complete explicitly approved target object unchanged from connection status; never reconstruct its UUIDs."
+        },
+        "format": {
+          "const": "oira.pinned_github_read.v1",
+          "default": "oira.pinned_github_read.v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "session_binding_ref": {
+          "description": "The exact session_binding_ref returned by the successful context binding, including on status calls and rechecks.",
+          "maxLength": 36,
+          "minLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Binding Ref",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_target",
+        "session_binding_ref",
+        "binding_generation",
+        "url"
+      ],
+      "title": "PinnedGitHubReadV1",
+      "type": "object"
     }
   },
   "tools": {
@@ -1386,16 +1821,20 @@
       "description": "Acknowledge what this agent observed or did with a scoped Oira intervention. Never claim a native boundary hold or that acknowledgment resolves the underlying conflict.",
       "request_schema": "AgentContextAckV1"
     },
+    "oira_assign_context_task": {
+      "description": "Link two current operations for an explicit handoff between this user\u2019s agents on the same project. Use only their exact check references. Neither private discussions nor access rights are transferred. The receiving agent must refresh guidance on its own binding.",
+      "request_schema": "AgentContextAssignmentV1"
+    },
     "oira_bind_context_session": {
       "description": "Bind this coding chat to its explicitly approved exact company/project before asking Oira for context. Requires separate context-read or intervention consent; grants no new access.",
       "request_schema": "AgentContextSessionBindV1"
     },
     "oira_cancel_context_check": {
-      "description": "Cancel the exact Oira context check and generation. Does not resolve or clear an independent conflict blocking the tracked operation.",
+      "description": "Cancel the exact Oira context check and generation or stop future presentation of its completed result. Does not resolve or clear an independent conflict blocking the tracked operation.",
       "request_schema": "AgentContextCancelV1"
     },
     "oira_check_context": {
-      "description": "Ask Oira a bounded question composed for company DNA, accepted decisions, constraints or related work before planning or a consequential milestone. Supply the approved target/binding, question, assumptions and next step; optionally use an existing reporting work_handle. Returns a durable background check, never an immediate approval. Poll that same check using poll_after_ms. Set include_discussion_refs=true in submit/status for the expanded answer and visible private discussion references. Separate context-read consent required. Never attach transcripts, files or credentials.",
+      "description": "Ask Oira a bounded question composed for company DNA, accepted decisions, constraints or related work before planning or a consequential milestone. Supply the approved target/binding, question, assumptions and next step; optionally use an existing reporting work_handle. When supports_practices is advertised, set include_practices=true for the applicable working rules on the first reply. Rules grant no authority. Poll the same check using poll_after_ms for one evidence answer. Request discussion references on both submission and status. A compact task cannot expand on retry or poll. Separate context-read consent required. Never attach transcripts, files or credentials.",
       "request_schema": "AgentContextCheckRequestV1"
     },
     "oira_context_check_status": {
@@ -1405,6 +1844,10 @@
     "oira_context_interventions": {
       "description": "Read scoped conflict and recheck notices for this bound operation after separate intervention consent. A notice is advisory and does not prove native execution stopped.",
       "request_schema": "AgentContextInterventionsPageV1"
+    },
+    "oira_read_pinned_github_code": {
+      "description": "Read verified GitHub file bytes or a diff of two pinned file endpoints inside this bound project. Continue with the same URLs and the returned token. Chunks are base64 encoded and coverage is explicit.",
+      "request_schema": "PinnedGitHubReadV1"
     },
     "oira_revoke_context_session": {
       "description": "Revoke the exact logical Oira context binding. Does not stop a native process or clear an unresolved operation conflict.",
