@@ -89,13 +89,15 @@ installed it with.
                  "oira_context_check_status",
                  "oira_cancel_context_check",
                  "oira_context_interventions",
-                 "oira_ack_context_intervention"
+                 "oira_ack_context_intervention",
+                 "oira_assign_context_task",
+                 "oira_read_pinned_github_code"
                ]
              }
            }
          }
 
-     `copilot mcp add --transport http --tools "oira_prepare_work_update,oira_connection_status,oira_submit_work_update,oira_work_update_status,oira_finish_history_import,oira_verify_setup,oira_bind_context_session,oira_revoke_context_session,oira_check_context,oira_context_check_status,oira_cancel_context_check,oira_context_interventions,oira_ack_context_intervention" oira https://oira-oira.com/mcp` writes the same entry.
+     `copilot mcp add --transport http --tools "oira_prepare_work_update,oira_connection_status,oira_submit_work_update,oira_work_update_status,oira_finish_history_import,oira_verify_setup,oira_bind_context_session,oira_revoke_context_session,oira_check_context,oira_context_check_status,oira_cancel_context_check,oira_context_interventions,oira_ack_context_intervention,oira_assign_context_task,oira_read_pinned_github_code" oira https://oira-oira.com/mcp` writes the same entry.
      This list exposes the Oira tools; host approval and separate company-context
      consent still apply. It enables no automatic tool approval.
 

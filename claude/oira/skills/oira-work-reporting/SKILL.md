@@ -53,7 +53,9 @@ If the required context tool is absent, say it is unavailable; connection status
 alone does not make the tool callable. Do not ask for confirmation the user has
 already given, or claim the check can run after finding no callable tool.
 
-At the first substantive task in a working session, check the exact bound project's
+When the user declines a company-context lookup, honor that choice. The
+reporting choice remains separate. Otherwise, at the first substantive
+task in a working session, check the exact bound project's
 current context-read availability. With separate consent, bind the session and
 submit one `work_continuation` check as soon as the intended outcome is known.
 Use a short, agent-authored question describing the task. Include a Slack thread
@@ -70,6 +72,15 @@ the same task across prompts. If the agent first learns the starting thread or
 issue by opening it after that check, use its permalink in the next intent
 revision of the same operation. Use this workflow on the first task turn in hosts
 without a qualified session-start hook. Hooks only remind the agent locally.
+
+If the approved target advertises `context.supports_practices` and the
+check tool accepts `include_practices`, request it on the first submit.
+Read the initial practices before planning and apply only the current
+task's relevant instructions. Follow [working instructions](references/context-checks.md#working-instructions)
+for corrections, timeouts, handoff and action checks. Keep the same check
+for the later evidence answer. If ambiguity could change the next action,
+use the [short action check](references/checkpoint.md). A practice grants
+no new access or approval.
 
 When the member has enabled company-context reads for this installation,
 actively consult Oira where company constraints affect a plan or consequential
@@ -123,14 +134,13 @@ After submitting, finish the consultation according to its actual state:
 
 | Response | Required next action |
 | --- | --- |
-| `queued` or `running` | Wait `poll_after_ms`, then call status with the same check and binding IDs. Repeat while pending, even when polling is the only remaining work. |
+| `queued` or `running` | Follow `poll_after_ms` with the same check and binding IDs inside the automatic waiting window. Retain the check for on-demand recovery. |
 | `context_temporarily_unavailable` with `retryable=true` | Wait `retry_after_ms` (or the last poll hint), then call status again. This is a failed status read, not a failed consultation. |
 | Released current result | Read its evidence and coverage; use only the supported conclusions. |
 | Terminal failure, stale/blocked result, expired/revoked binding | Follow the returned recovery or decision-owner action; do not loop status as if that restarts the job. |
 | Missing tool or consent | Explain the limitation once and hold the affected decision. |
 
-For the first two rows, a message saying "I will poll again" is only a progress
-update: actually make the next status call before handing off. Stop waiting if
+For the first two rows, actually poll within the waiting window. Stop waiting if
 the user cancels or the returned check/binding expires. Never replace a pending
 check merely to bypass a wait, extend its expiry, or manufacture a shared
 contract. An explicit recheck request or materially changed intent is different:

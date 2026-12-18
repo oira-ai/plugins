@@ -6,7 +6,7 @@ credentials. No transcript, hook-body persistence, network or Git execution.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -339,12 +339,14 @@ class Store:
         """Keep correlation only. Questions, answers and hook bodies never enter SQLite."""
         allowed = {"client_binding_ref", "local_context_nonce", "session_binding_ref",
                    "binding_generation", "expires_at", "provenance", "client_request_ref",
-                   "request_digest", "intent_digest", "check_ref", "check_generation", "execution_state"}
+                   "request_digest", "intent_digest", "check_ref", "check_generation",
+                   "execution_state", "operation_key", "intent_revision", "include_practices",
+                   "purpose", "poll_after_ms", "poll_observed_at"}
         if not isinstance(value, dict) or set(value) - allowed or len(canonical(value)) > 2048:
             raise LocalError("context_metadata_invalid")
         if not isinstance(identity, str) or len(identity) != 64 or not isinstance(key, str) or len(key) > 160:
             raise LocalError("context_metadata_invalid")
-        with self.transaction():
+        with nullcontext() if self.db.in_transaction else self.transaction():
             self.db.execute("DELETE FROM context_metadata WHERE updated<?", (time.time() - METADATA_DAYS * 86400,))
             exists = self.db.execute("SELECT 1 FROM context_metadata WHERE identity=? AND key=?", (identity, key)).fetchone()
             if not exists and self.db.execute("SELECT COUNT(*) FROM context_metadata").fetchone()[0] >= 1000:
